@@ -37,10 +37,20 @@ async page => {
     results.push({ width, ...layout, type, ruleBoundaries: '0/2 pass; 3/18 fail' });
   }
   await page.setViewportSize({ width: 320, height: 740 });
-  await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
+  const rootFontSizePx = await page.evaluate(() => {
+    const root = document.documentElement;
+    const normalSize = Number.parseFloat(getComputedStyle(root).fontSize);
+    root.style.fontSize = '200%';
+    return normalSize * 2;
+  });
+  await page.waitForFunction(
+    size => Number.parseFloat(getComputedStyle(document.documentElement).fontSize) === size,
+    rootFontSizePx,
+    { timeout: 5000 },
+  );
   require(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), '200% text overflows at 320px');
   require(await page.locator('.skip').evaluate(element => element.getBoundingClientRect().bottom <= 0), 'Hidden skip link protrudes at 200% text');
-  results.push({ enlargedText: '200% at 320px', overflow: false });
+  results.push({ enlargedText: '200% at 320px', rootFontSizePx, overflow: false });
   await page.goto(base);
   await page.keyboard.press('Tab');
   require(await page.locator('.skip').evaluate(element => element === document.activeElement), 'Skip link is not first focus');
