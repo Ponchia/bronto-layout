@@ -67,8 +67,13 @@ async page => {
   require(focused.some(item => item.text.includes('Try an alignment rule')), 'Primary action is not keyboard reachable');
   await page.getByRole('link', { name: 'Try an alignment rule' }).press('Enter');
   require(page.url().endsWith('#try'), 'Primary action did not reach the rule example');
-  require(await page.locator('a.image-link').count() === 3, 'Each capture needs a full-size link');
-  require(await page.locator('a.image-link').evaluateAll(links => links.every(link => link.getAttribute('aria-label')?.includes('screenshot at full size'))), 'Capture links lack accessible names');
+  const captureLinks = await page.locator('a.image-link').all();
+  require(captureLinks.length === 3, 'Each capture needs a full-size link');
+  for (const link of captureLinks) {
+    const visibleLabel = (await link.locator('.image-open').innerText()).trim();
+    const namedLink = page.getByRole('link', { name: visibleLabel, exact: true });
+    require(visibleLabel && await link.and(namedLink).count() === 1, 'Capture link name must match its visible label');
+  }
   const disclosure = page.locator('.capture-details:not(.fixture-downloads)');
   require(await disclosure.evaluate(element => !element.open), 'Capture disclosure should start closed');
   await disclosure.locator('summary').press('Enter');

@@ -44,6 +44,6 @@ test('rule explanation distinguishes browser viewing, CLI checks and the mobile 
   assert.match(html, /Opening them shows the layout; the CLI commands below perform the actual checks/);
   assert.match(html, /narrower than 768 CSS pixels/);
   assert.match(html, /Download the complete contract/);
-  assert.match(html, /<pre tabindex="0" aria-labelledby="contract-code-label">/);
+  assert.match(html, /<pre tabindex="0" role="group" aria-labelledby="contract-code-label">/);
   assert.match(html, /<summary>Try the same fixtures in your browser<\/summary>/);
 });
