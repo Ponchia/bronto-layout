@@ -22,7 +22,7 @@ The inventory and remediation evidence are in
   SHA-512 and file inventory in `tooling/publisher/source.json`.
 - Its production dependencies install from `tooling/publisher/package-lock.json`,
   which overrides `undici` 6.29.1 and `ip-address` 10.7.4, plus security-fixed
-  `glob` 14.0.2 and `minimatch` 11.0.1. These major versions intentionally
+  `glob` 14.0.9, `minimatch` 11.0.12 and `tar` 8.1.7. These major versions intentionally
   replace the unchanged upstream ranges through exact, GHSA-referenced
   `reviewedDirectReplacements` in `source.json` and graph-wide overrides.
 - `scripts/audit-publishing-tooling.mjs` audits the complete installed graph and
@@ -32,10 +32,11 @@ The inventory and remediation evidence are in
 The tag workflow's read-only `publisher-readiness` job prepares and audits it
 before the privileged `publish-npm` job can start. That job sparse-checks out
 only those publisher files (never package source), prepares and audits them
-again, and publishes with their `npm-cli.js`. `npm run publisher:readiness` runs
-the same preparation locally and packs `@ponchia/layout` with it. The files are
-copied unchanged from Bronto Annotations; update all three repositories together
-when npm ships a release whose bundle passes the audit.
+again, and publishes with `publisher-cli.cjs`. Both jobs test the pinned tar 8
+adapter with local pack and publish dry runs. Only archive commands and
+version checks use the adapter. Registry queries and tag management use
+the original npm CLI. Run `npm run publisher:readiness` locally to test
+the same policy and pack `@ponchia/layout` without publishing.
 
 The library's dependency graph is separate from this publishing toolchain.
 
@@ -54,6 +55,7 @@ login in a private throwaway config on a shared machine:
 PUBLISHER="$(mktemp -d)"
 node scripts/source-publisher.mjs prepare "$PUBLISHER/npm"
 node scripts/source-publisher.mjs audit "$PUBLISHER/npm" "$PUBLISHER/audit.json"
+node scripts/source-publisher.mjs compatibility "$PUBLISHER/npm" "$PUBLISHER/compatibility.tap"
 NPM_CLI="$PUBLISHER/npm/source/bin/npm-cli.js"
 export npm_config_userconfig="$PUBLISHER/npmrc"
 node "$NPM_CLI" login --auth-type=web --registry=https://registry.npmjs.org
@@ -74,7 +76,7 @@ is not proof of availability. Verify the expected SHA-256 and package identity,
 then perform the separately authorized first release:
 
 ```sh
-node "$NPM_CLI" publish "$TARBALL" --ignore-scripts --access public --tag beta \
+node "$PUBLISHER/npm/publisher-cli.cjs" publish "$TARBALL" --ignore-scripts --access public --tag beta \
   --provenance=false --registry=https://registry.npmjs.org
 node "$NPM_CLI" logout --registry=https://registry.npmjs.org
 rm -rf "$PUBLISHER"
