@@ -32,7 +32,7 @@ test('npm release is behind validated bytes, human approval and OIDC rather than
   assert.match(workflow,/environment: npm-publish/);
   assert.match(workflow,/id-token: write/);
   assert.match(workflow,/uses: actions\/download-artifact@[a-f0-9]{40}/);
-  assert.match(workflow,/node "\$RUNNER_TEMP\/layout-publisher\/source\/bin\/npm-cli\.js" publish "\.\/\$TARBALL" --ignore-scripts --provenance --access public --tag beta/);
+  assert.match(workflow,/node "\$RUNNER_TEMP\/layout-publisher\/publisher-cli\.cjs" publish "\.\/\$TARBALL" --ignore-scripts --provenance --access public --tag beta/);
   assert.match(workflow,/sha256sum -c SHA256SUMS\.txt/);
   assert.match(workflow,/npm run test:unit/);
   assert.match(workflow,/npm run test:package/);
@@ -47,7 +47,7 @@ test('the first release requires an authenticated human and correct existing @po
   assert.equal(pkg.publishConfig.tag,'beta', 'Unqualified npm publish must not default to stable latest');
   assert.equal(pkg.repository.url,'https://github.com/Ponchia/bronto-layout.git');
   assert.match(docs,/"\$NPM_CLI" whoami/);
-  assert.match(docs,/"\$NPM_CLI" publish "\$TARBALL"/);
+  assert.match(docs,/"\$PUBLISHER\/npm\/publisher-cli\.cjs" publish "\$TARBALL"/);
   assert.match(docs,/--access public --tag beta/);
   assert.match(docs,/--provenance=false/);
   assert.match(docs,/\bPonchia\b/);
@@ -110,7 +110,12 @@ test('only the audited source-locked publisher reaches OIDC, never the runner np
   assert.match(publish, /path: publisher\n/);
   assert.match(publish, /node publisher\/scripts\/source-publisher\.mjs prepare "\$RUNNER_TEMP\/layout-publisher"/);
   assert.match(publish, /node publisher\/scripts\/source-publisher\.mjs audit "\$RUNNER_TEMP\/layout-publisher"/);
-  assert.ok(publish.indexOf('source-publisher.mjs audit') < publish.indexOf('npm-cli.js" publish'), 'audit before publish');
+  for (const stage of [readiness, publish]) {
+    const audit = stage.indexOf('source-publisher.mjs audit');
+    const exercise = stage.indexOf('source-publisher.mjs compatibility');
+    assert.ok(audit >= 0 && exercise > audit, 'audit before archive compatibility tests');
+    if (stage === publish) assert.ok(exercise < stage.indexOf('publisher-cli.cjs" publish'));
+  }
   assert.doesNotMatch(publish, /^\s*npm (?:publish|--version)\b/m, 'The runner npm never publishes');
   assert.doesNotMatch(workflow, /publisher-safety|publication is on hold/);
   assert.equal(pkg.scripts['publisher:readiness'], 'node scripts/source-publisher.mjs readiness');
@@ -131,7 +136,7 @@ test('dist-tags follow the policy in a separately approved OIDC job that never p
   assert.ok(audit >= 0 && audit < sync.indexOf('sync-dist-tags.mjs --package'), 'audit before OIDC');
   assert.match(sync, /node publisher\/scripts\/sync-dist-tags\.mjs --package @ponchia\/layout --version "\$VERSION"/);
   assert.match(sync, /--npm-cli "\$RUNNER_TEMP\/layout-publisher\/source\/bin\/npm-cli\.js"/);
-  assert.doesNotMatch(sync, /npm-cli\.js" publish|\bnpm (?:publish|install|ci)\b|if:|continue-on-error:|secrets\.|contents: write/);
+  assert.doesNotMatch(sync, /(?:npm-cli\.js|publisher-cli\.cjs)" publish|\bnpm (?:publish|install|ci)\b|if:|continue-on-error:|secrets\.|contents: write/);
   assert.match(docs, /Allow npm dist-tag/);
 });
 
