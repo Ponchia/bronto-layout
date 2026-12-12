@@ -2,7 +2,10 @@
 
 ## Unreleased
 
-## 0.5.0-beta.3 (6 November 2026 — first npm release through trusted publishing, with provenance)
+## 0.5.0-beta.3 (unreleased)
+
+- Prepare trusted publishing with an audited archive adapter. The published
+  beta remains 0.5.0-beta.2. Verify provenance and tags after publication.
 
 - The release workflow now owns the npm dist-tags. A separately approved
   `sync-dist-tags` job runs after registry verification, through the trusted

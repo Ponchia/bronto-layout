@@ -44,5 +44,5 @@ test('security workflow credentials and permission regressions fail the contract
   assert.throws(() => assertUnprivilegedSource(review.replace('contents: read', 'contents: write')));
   assert.throws(() => assertUnprivilegedSource(review.replace('pull_request:', 'pull_request_target:')));
   assert.throws(() => assertUnprivilegedSource(`${review}\n      - run: npm ci\n`));
-  assert.throws(() => assertUnprivilegedSource(review.replace(/@a1d282b36b6f3519aa1f3fc636f609c47dddb294/, '@v5')));
+  assert.throws(() => assertUnprivilegedSource(review.replace(/(dependency-review-action@)[a-f0-9]{40}/, '$1v5')));
 });
