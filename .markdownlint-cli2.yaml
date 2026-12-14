@@ -1,0 +1,10 @@
+# Bronto Layout writes one paragraph per line; reviewers read the rendered page.
+config:
+  MD013: false
+overrides:
+  # GitHub pull request forms open with fields, not a heading.
+  - filter:
+      - ".github/**"
+    combine: merge
+    config:
+      MD041: false

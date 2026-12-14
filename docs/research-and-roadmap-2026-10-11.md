@@ -24,7 +24,7 @@ artistic intent, CSS causality or WCAG conformance.
 ## Competitive findings, 11 October 2026
 
 | Tool | Verified capability | Implication |
-|---|---|---|
+| --- | --- | --- |
 | [Snug](https://github.com/creynir/snug) (MIT) | Zero-config checks for overlap, overflow, containment, truncation, spacing, occlusion, stacking and more. Its documented false-positive heuristics recognize edge-mounted items, negative margins, CSS gap, overflow clipping and SVG. README claims 95% recall across 99 mockups; **not independently verified here**. Repository last pushed 30 March 2026, not archived. | Quality and precision matter more than a longer category list; compare on the same labeled pages before claiming better results. |
 | [Polypane](https://polypane.app/docs/debug-tools/) | Commercial multi-pane browser with 40+ debug tools, visual overlays and responsive/accessible inspections. | Compete on repeatable contracts and agent-readable evidence, not number of browser panels. |
 | [Responsively App](https://github.com/responsively-org/responsively-app) (AGPL) | Open-source multi-viewport responsive browser. Repo last pushed 3 October 2026. | Do not clone an entire browser merely to analyze layout. |
@@ -70,8 +70,6 @@ Initial inventory is now available as opt-in
 `inspect --container-queries` with CSSOM declarations and computed
 container boxes. **Not implemented yet:** automatically search parent-container
 size thresholds across application states or verify actual rule applicability.
-
-
 
 Observe container query rules, named containers and actual container sizes
 while varying viewport, content and application state. Locate meaningful

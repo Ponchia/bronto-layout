@@ -27,7 +27,6 @@ You can force a specific browser with `--chrome /path/to/chrome` or set
 prefer an installed browser that can launch **without** disabling sandbox
 protections; do not interpret executable detection as a successful launch.
 
-
 ## Enable autocomplete for your contract (optional)
 
 For JSON-aware editors, start with the schema-tagged
@@ -139,7 +138,6 @@ directory, allowing a copied review bundle to be verified. The supplied JSON
 report itself must be trusted; this step does **not** prove visual correctness,
 image semantics, browser authorship, or independent human accuracy labels.
 Never use `--report` to overwrite the input `--comparison` file.
-
 
 The page is re-navigated before measuring each revision at each width, and any
 explicit `--actions` setup is replayed before its screenshot. Files are never

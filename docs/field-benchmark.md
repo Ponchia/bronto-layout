@@ -56,6 +56,7 @@ node scripts/field-benchmark.mjs capture \
 ```
 
 For the expanded cohort in a source checkout:
+
 ```sh
 node scripts/field-benchmark.mjs validate --manifest benchmarks/field-sites.v0.2.json
 node scripts/field-benchmark.mjs capture --manifest benchmarks/field-sites.v0.2.json \

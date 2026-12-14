@@ -51,7 +51,6 @@
 - Set the package's default publishing tag to `beta`; stable `latest` is not
   advanced by the beta release workflow.
 
-
 - Classify clipped-root horizontal extent as measured review evidence rather than an automatic error; a visible scrolling defect is not established solely by `scrollWidth`.
 - Refuse all-out-of-range layout contracts with `NO_APPLICABLE_RULES` and exit 2; no successful zero-assertion outcome.
 - Bound both automatic audit and strict-contract overflow-candidate DOM traversal without spreading giant child arrays; disclose any truncated sibling walk as incomplete coverage. Refresh beta security-policy documentation.
@@ -77,7 +76,6 @@
 - Batch contract jobs can select `interiorProbes`, `refine` and `failOnSkip` independently; JSON Schema and parser remain in sync and audit jobs cannot use contract-only flags.
 - Source-based reusable GitHub Action with sandboxed Chrome startup and local-only compact reports; no implicit artifact uploads or npm registry dependency. Add first-party beta testing worksheet and agent integration instructions.
 - [GitHub prerelease](https://github.com/Ponchia/bronto-layout/releases/tag/v0.5.0-beta.0) published from tested `main` commit `76d2523` with checksum-verified npm-compatible `.tgz`; **no npm registry publication or adoption/accuracy claim**.
-
 
 - Distinguish deliberately deferred offscreen `loading=lazy` images from genuinely pending visible media while recording known uninspected paint and excluding it from whole-page accuracy scoring. Controlled Chrome fixtures and an Astro EN/ES sandboxed browser run (8/8 states, 16/16 hashes) observed 15 earlier pending-image entries versus none in the new capture, with 12 deferred-image observations; network timing differs and no independent quality labels exist.
 - Extend the pinned Eleventy source-built study with two distinct and
@@ -165,7 +163,6 @@
 - Prepare public-repository onboarding: replace the oversized README with a concise reproduction-first guide, preserve extended CLI information in `docs/cli-reference.md`, add a controlled portfolio alignment regression and four browser tests plus a real annotated fixture screenshot, and document the multi-site first-party validation run separately from independent real-world accuracy.
 - Add responsible vulnerability disclosure guidance, enable private vulnerability reporting and add bounded weekly Dependabot checks, structured safe reproduction issue templates and a PR checklist; update contribution advice to prioritize confirmed false negatives/positives without sensitive browser evidence.
 
-
 - Ship JSON Schema Draft 2020-12 editor hints for v1 contracts, bounded batch manifests and standalone declarative action files, with optional non-fetching `$schema` metadata, schema-enabled examples, parser/schema parity tests and npm package exports. Runtime aliases, cross-field constraints and actual browser behavior remain validated by the CLI.
 
 - Add offline `bronto-layout verify-evidence --comparison FILE --evidence-dir DIR` to recheck relocated baseline/candidate screenshot SHA-256 digests, PNG headers and strict file provenance without browser/network access, rejecting missing, tampered or symlinked review artifacts. Verification never infers visual correctness; comparison input is protected against CLI output overwrites.
@@ -175,16 +172,11 @@
 
 - Include `audit-comparison.html`, a script-free local side-by-side viewport gallery for opt-in paired audit evidence, with source-hashed CSP styles, strictly validated local PNG references and SHA-256 provenance labels. No remote content, automated visual diff or generated human annotations; test actual image rendering in Chromium.
 
-
-
 - Add opt-in `audit --baseline OLD --url NEW --evidence-dir DIR` to save viewport-only baseline/candidate PNG pairs after equivalent browser-state replay at each responsive width. Full and compact JSON carry SHA-256 provenance and file paths. Existing reviewer images are never silently overwritten, and screenshots are for visual inspection only, not automatic pixel-diff or independently labeled accuracy. Full-page paired images remain unsupported.
 
 - Move finite `batch` manifest planning and isolated subprocess execution out of the shared CLI into `bin/batch-command.mjs`. Preserve bounded 1–4-way parallelism, manifest ordering and exit-code semantics; the child process path stays anchored to the installed CLI rather than the extracted module. Add browser-free plan tests and package-distribution coverage. No API or runtime dependency changes.
 
-
-
 - Extract zero-contract audit and before/after audit orchestration from the growing CLI into `bin/audit-command.mjs`, keeping browser lifecycle and shared scenario parsing in their existing modules. Preserve report/exit-code behavior, privacy-safe action summaries, coverage/iframe evidence and opt-in review leads; test the installed package includes the new module. No added runtime dependencies or automatic verdicts.
-
 
 - Tighten independent human-review label validation: `reviewedAt` must be a *real* ISO `YYYY-MM-DD` calendar date. Node's `Date.parse` silently normalizes impossible dates such as 2026-02-30; these are now refused for both `reviewed` and `unreviewable` declarations, while valid leap days remain supported. This validates record structure only, not the authenticity of human review.
 - Add opt-in `audit --sibling-overlap-review`, a bounded Flex/Grid direct-sibling rectangle intersection analyzer that skips common intentional overlap patterns. Findings include both child paths, are always nonblocking review warnings, and support conservative before/after review changes without inventing CSS causes or real-world accuracy claims.
@@ -199,17 +191,13 @@
 
 - Add opt-in offline `field-benchmark review-console` for independent human review of hash-verified screenshots. A source-hash CSP protects local JavaScript for explicitly choosing statuses, validating attestations, and importing/exporting label JSON; no audit predictions, invented negative labels, uploads or persistent browser storage. Keep the original script-free gallery unchanged; manual capture artifacts provide both.
 
-
 - Add opt-in `audit --grid-gap-review` for bounded, review-only CSS grid direct-child spacing anomalies, with observed declared/actual gaps, explicit incomplete-container reporting, and no automatic blocking or field-accuracy claim. Healthy and intentional `space-between` grids remain clean; a 12px transformed card produces a nonblocking review lead.
 - Expose `audit --dom-limit N` (1,000–50,000, default 18,000) for complex DOM pages. The existing safety cap remains the default; explicit larger budgets preserve measured traversal/coverage in compact reports and can certify only that supported DOM traversal completed, not design correctness or hidden iframe contents.
-
-
 
 - Support declarative `audit --actions FILE` and automatic `audit --baseline ... --actions FILE` to replay user-selected UI states independently at every width, including media-query threshold scans. This exposes previously hidden overflow and failed images after opening panels; reports preserve action type/count provenance without leaking filled values. Missing selectors and malformed actions fail closed; no automatic authentication or arbitrary JS.
 
 - Separate strict CLI parsing, command-option validation, numeric viewport parsing and approved browser scenario precedence into browser-free `bin/cli-options.mjs`. Keep the same commands/exit behavior, add direct pure tests and require the new module in isolated npm installs.
 - Add opt-in 16-route cold CLI stress profiling with a trusted local-only mixed-state batch and synthetic 500/5,000/20,000-element DOM fixtures. Measure repeatable wall-clock times while preserving expected failing contracts and explicit audit traversal truncation; no performance or accuracy claims for production pages.
-
 
 - Improve the human-readable CLI contract workflow: proposals include exact next commands and selector discovery limits, draft reviews show per-viewport deviations/tolerances with correct units, and approval output shows validation/check commands. Add a self-contained 12px gallery regression walkthrough and focused tests. No proposal gains automatic approval or new blocking behavior.
 - Add `field-benchmark review-label-template` and `review-progress` for blinded independent human review. Pending statuses are explicitly unscored, human attestations are validated, and missing/tampered evidence is reported separately. Manual first-party capture artifacts ship the blank draft without detector predictions; existing human review remains unperformed.
@@ -219,25 +207,20 @@
 - Make automatic audit comparisons robust to DOM reordering: uniquely identified broken-image resources can move across DOM paths/hosts without triggering fabricated regressions or improvements. For ambiguous same-count path changes, report an unverified element identity rather than guessing; genuine net count increases remain measurable.
 - **Report-semantics clarification:** `audit` `summary.verified` is now false for a known uninspected embedded frame, even when its top-document walk completed. New `summary.supportedScopeMeasured` keeps that narrower fact explicit. Default CLI coverage policy and capture integrity still distinguish uninspected frames from truncated traversal; `--fail-on-coverage-gaps` remains opt-in.
 
-
 - Stabilize the browser layout-shift regression fixtures: schedule deliberate geometry changes after the first paint and expose an explicit readiness marker only after the following render frames. Tests wait for observed state instead of assuming a load-relative timer always fires after paint on a busy runner; no change to the production Layout Instability collector.
 
 - Add static offline `field-benchmark review-gallery`, giving independent reviewers a grouped screenshot contact sheet without detector predictions or generated labels. Hash checks reject tampered/non-PNG images; manual capture artifacts include the gallery and blank review worksheet by default.
 
 - Add opt-in `audit --full-page-evidence --evidence-dir DIR` and `field-benchmark capture --full-page-evidence`, saving size-bounded document screenshots from Chromium CSS layout metrics. Reports disclose top-left clipping and document coverage instead of claiming full visual verification; reviewer packets and field scores check the additional image hash when requested.
 
-
 - Recover from intermittent Chromium startup stalls with at most one additional isolated launch when the `DevToolsActivePort` endpoint never appears. Failed child processes and temporary profiles are cleaned up before retrying; input/navigation/check failures are never retried. Startup remains bounded and surfaces explicit errors when both launches fail.
 - Update GitHub Actions checkout/setup-node/upload-artifact to maintained Node 24-compatible v7 major tags; disable checkout credential persistence in read-only CI, macOS and manual smoke workflows. No application runtime changes.
-
 
 - Add `review-draft` to replay *unapproved* browser-observed relationships against a later revision at the same recorded widths and scenario, reporting still-satisfied/changed/unverified with distinct exit codes. No rule is approved or automatically repaired.
 - Disclose selector discovery limit reasons when the 500-element candidate limit, 20-unique-selector cap or six-repeated-group cap prevents further inspection. Review reports retain this coverage evidence.
 
-
 - Add opt-in `audit --frame-inventory` from Chromium frame-tree and DOMSnapshot evidence, with strict bounded reporting, URL sanitization, and baseline/candidate comparison coverage. A snapshot does not constitute an inner-frame layout audit.
 - Prevent independently reviewed but partially covered iframe states from inflating field benchmark true negatives or recall. Distinguish capture integrity from diagnostic coverage, including historical capture compatibility; add opt-in frame inventory to the manual allowlisted field capture workflow.
-
 
 - Unify explicitly open Shadow DOM selector resolution for measurements, readiness and browser actions, with regression fixtures.
 - Preserve reviewed browser scenarios and declarative actions from `suggest` into `approve` / `check`, including explicit desktop and normal-motion overrides.
@@ -275,7 +258,6 @@
 - Suppress visually hidden 1x1 assistive labels (verified on Sense6
   English/Arabic), intentional CSS ellipsis and nested scroll containers
   from naive clipping false positives.
-
 
 - Add an opt-in first-party live-site DOM geometry quiet-window audit for the personal site and Sense6 English/Arabic.
 - Harden the loopback-only HTML fixture server: deny hidden files, unsupported asset extensions and realpath/symlink escapes; cover it with direct Node tests and package verification.

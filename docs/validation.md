@@ -29,6 +29,7 @@ same loading state. Old captures remain immutable; the improved precision
 is the explicit distinction between normal deferral, visible pending media
 and potentially broken completed images, not a claim of improved Astro UX
 or established detector precision/recall.
+
 ## 2026-10-13: two independent generated CSS faults on pinned Eleventy source
 
 The [expanded independent Eleventy source-build](https://github.com/Ponchia/bronto-layout/actions/runs/38431210856)
@@ -46,6 +47,7 @@ normalized paths and content hashes matched the reviewer index. The official
 Eleventy source revision was unchanged. Both CSS defects were intentional
 and do not establish upstream defects, human-labeled precision/recall,
 cross-browser correctness or genuine outside-user adoption.
+
 ## 2026-10-13: source-inspired Svelte mobile toggle regression
 
 The [Svelte website's October 2024 mobile playground correction](https://github.com/sveltejs/svelte.dev/pull/548)
@@ -86,7 +88,6 @@ the generic audit remains free of measured document overflow.
 This is first-party-generated evidence of an independent OSS website,
 **not** human-origin detector labels.
 
-
 ## 2026-10-13: fixed external deep-scroll headings verified below 6,000px
 
 The [sandboxed source-reviewed Vite/Docusaurus run](https://github.com/Ponchia/bronto-layout/actions/runs/38415585449)
@@ -107,7 +108,6 @@ Vite at 320px still reports its previously documented **10px clipped-root
 width measurement** as a measured audit finding (audit exit 1). The
 specific deep heading containment check correctly passes separately.
 
-
 ## 2026-10-13: separate five-site mobile menu opened-state verification
 
 A [manual sandboxed Chrome run](https://github.com/Ponchia/bronto-layout/actions/runs/38383862119)
@@ -122,7 +122,6 @@ the downloaded artifact's portable `SHA256SUMS` without rewriting paths.
 Captured screenshots visibly show the opened menus but do not establish
 complete usability, accessibility, below-fold correctness or independent
 human detector accuracy.
-
 
 ## 2026-10-13: long-page OSS captures disclose bounded screenshot coverage
 
@@ -168,8 +167,6 @@ LTR/RTL inline-end candidate ranking passed controlled tests and a
 candidates now overhang to the right by the measured **10px**, rather than
 prioritizing a mobile sidebar translated hundreds of pixels to the left.
 The document-width measurement and zero skip-link warnings remain unchanged.
-
-
 
 ## 2026-10-13: deployed BrontoUI regression repaired and verified
 
@@ -244,7 +241,6 @@ the schedule works, but hardware contention varies; confirm stable
 durations on subsequent merged-main CI runs. If either shard fails, the
 whole PR CI fails. This does not change product accuracy claims.
 
-
 ## 2026-10-13: versioned v0.2 cohort catches 320px BrontoUI overflow
 
 The **v0.2 field cohort** preserves the original 30 cases and adds two public
@@ -282,7 +278,6 @@ post-deployment verification above demonstrates that the issue was
 subsequently fixed. External live-site checks remain separate from
 normal PR CI because public websites change independently of the library.
 
-
 ## 2026-10-13: multi-site pre-alpha browser checks and field evidence
 
 Two **manually dispatched** GitHub Actions workflows checked the published public, first-party URLs with isolated Chromium. They ran on `main` commit `1f76c53` **before** the README/portfolio fixture improvements in this preparation branch. These are browser measurements, not independent assessments of design quality.
@@ -294,7 +289,6 @@ Two **manually dispatched** GitHub Actions workflows checked the published publi
 - The release-preparation work adds a **separate, intentionally broken local portfolio fixture** with an 18px desktop image/paragraph misalignment. Its real Chromium tests distinguish baseline passing, mobile intentionally skipped and desktop contract regression. As an authored fixture it contributes **zero external ground-truth cases**.
 
 Artifacts have short retention (seven days) and were downloaded to ignored local `reports/` for inspection. Do not commit raw screenshots or append captured data to a public repository; keep any permitted copies private. Future validation should independently review historical portfolio states (including inner routes and scroll) and add confirmed positive defects before making detector-accuracy claims.
-
 
 ## 2026-10-12: live optional grid/flex review coverage observations
 
@@ -332,13 +326,9 @@ Any warnings are *candidates for independent inspection*, not evidence of
 poor design. Real-site precision/recall and the human labels in issue #27
 remain outstanding; collecting site-specific observations is not a substitute.
 
-
-
-
 ## 2026-10-12: local browser startup preflight (opt-in)
 
 Use `bronto-layout doctor --verify-launch --json` to ask Chromium to start an isolated temporary `about:blank` tab with an active CDP connection. This is a stronger *local startup* check than executable-version detection, but it does not prove site navigation, authenticated states, OS sandbox isolation or real-world layout correctness. In particular, on a real Mac/Linux workstation do **not** pass `--no-sandbox`; inspect `browser.launch.sandboxBypassRequested` and confirm it is false. The release checklist still requires third-party physical macOS testing. Test fixtures on disposable hosted CI runners may explicitly opt out of browser sandboxing only for their own bundled local pages.
-
 
 ## 2026-10-12: Opt-in stable-host stress profiling
 
@@ -348,8 +338,6 @@ Expected semantics: the batch contains deliberate successful and failing contrac
 
 Exploratory *single-run* local Linux arm64 / Node 24.17.0 sample on 12 October 2026 (shared, loaded host; not a reference benchmark): 16-job serial batch **45.03 seconds**, two-way parallel batch **30.64 seconds**, each reporting 8 passing and 8 deliberately failing layouts with zero runtime errors. Synthetic audits: 500 elements **2.73 s** (504 visited), 5,000 elements **2.79 s** (5,004 visited), 20,000 elements **3.28 s** (traversal capped at 18,000; correctly returned incomplete). This does **not** establish typical latency or any robust parallel speedup. Stable, repeated measurements and peak-memory instrumentation are still pending.
 
-
-
 ## 2026-10-12: Hardening branch, measured locally (pending PR CI)
 
 - On Linux arm64, Node 24.17.0 and detected Chromium 149, `npm run check` completed **206/206 passing tests** before the final documentation/coverage-test follow-up. The browser fixtures use the explicitly documented restricted-sandbox test mode, not arbitrary internet browsing.
@@ -357,7 +345,6 @@ Exploratory *single-run* local Linux arm64 / Node 24.17.0 sample on 12 October 2
 - `npm run benchmark:audit:locations` evaluated **33/33 controlled labeled cases**, including element attribution, with exact expected matches. These controlled fixtures are not evidence of field precision/recall.
 - The first-party capture artifact (30/30 cases) was downloaded and all screenshot/report SHA-256 hashes independently rechecked. No human labels exist yet; issue #27 stays open.
 - macOS portability workflow and PR CI must still complete before marking cross-platform release preparation validated. No npm release has been published.
-
 
 The October 11 records below are historical snapshots, **not the current test count or current release status**. Consult the latest CI run and `npm run check` before describing current validation. The public alpha still needs independent production labels and macOS browser evidence.
 
@@ -374,7 +361,7 @@ The October 11 records below are historical snapshots, **not the current test co
 The same developer machine that hosts the projects was used to run an independent read-only Chromium/Playwright **measurement harness** against the deployed URLs. This was not the Bronto Layout CLI, which has not yet been installed on that machine.
 
 | Site | Widths | HTTP | Direction | Horizontal overflow | Additional observation |
-|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- |
 | Personal website `https://brontolotto.observer/` | 320, 375, 768, 1280 | 200 for all | LTR | 0 at all | `.site` center deviation 0px; `.site-header` contained in `.site` |
 | Sense6 English `https://sense6.net/en/` | 320, 375, 768, 1280 | 200 for all | LTR | 0 at all | `body` present |
 | Sense6 Arabic `https://sense6.net/ar/` | 320, 375, 768, 1280 | 200 for all | RTL | 0 at all | `body` present |
@@ -395,7 +382,6 @@ The deployed website tests are a baseline only. They do not establish the absenc
 - Tested open Shadow DOM paths and exact counts for selectors with more than 250 matches.
 - Added tests for `same-size`, `size-range`, and viewport-range skips under `--fail-on-skip`.
 - These checks do not yet constitute a completed real-site CLI audit or head-to-head benchmark.
-
 
 ## 2026-10-11: Experimental automatic layout auditing
 
@@ -436,7 +422,6 @@ The deployed website tests are a baseline only. They do not establish the absenc
 - Numeric rem/em thresholds retain their CSS units; the tool does not
   misrepresent them as viewport pixel breakpoints or claim a condition
   applies to one selected element without container association.
-
 
 ## 2026-10-12: Zero-contract before/after comparison
 

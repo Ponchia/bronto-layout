@@ -216,8 +216,6 @@ or separately inspected browser state. Strict coverage mode and human
 field-scoring must exclude known deferred paint gaps; the top-level DOM
 traversal itself can still be measured successfully.
 
-
-
 Zero-contract `audit --actions FILE` uses the same strict action parser and
 `runAction` CDP executor as explicit contracts, with **one fresh page navigation
 per viewport**. The browser-observation adapter runs after the declared
@@ -324,7 +322,6 @@ Google Chrome launched with sandbox bypass **not requested**. Explicit
 order does not silently retry with weaker isolation or guarantee all sandbox
 policies are enabled on every OS; use `doctor --verify-launch` to test the
 actual chosen binary.
-
 
 A command can execute explicit declarative actions to reach an application state before measuring it. Arbitrary JavaScript is deliberately not accepted in contracts. Browser automation for authentication, iframes, and complex dragging is not part of the current CLI.
 

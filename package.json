@@ -29,6 +29,7 @@
     "test:unit": "npm run build && node scripts/test-unit.mjs",
     "profile:cli": "node scripts/profile-cli.mjs",
     "lint": "eslint src bin scripts tests",
+    "docs:check": "bash scripts/docs-check.sh",
     "coverage:unit": "npm run build && node scripts/test-unit.mjs --coverage",
     "profile:stress": "npm run build && node scripts/profile-stress.mjs",
     "publisher:readiness": "node scripts/source-publisher.mjs readiness",
