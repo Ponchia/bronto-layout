@@ -17,6 +17,9 @@
 
 - Start at `docs/README.md`; active beta gates are in `docs/release-checklist.md`.
 - Keep historical evidence in `docs/archive/`, distinct from current instructions.
+- Run `npm run docs:check` after documentation changes. It lints every current
+  Markdown file (the archive is frozen and excluded) and CI runs it. Vale
+  prose findings are advice: run `doccheck <changed files>` for them.
 - Run `repo-instruction-audit --repo .` after instruction or documentation changes.
 - Use `docs/npm-publishing.md` for authorized npm operations. First publication,
   registry verification and GitHub announcement are separate outcomes.

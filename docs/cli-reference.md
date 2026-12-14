@@ -36,14 +36,14 @@ The package is ready to pack and install locally, but **it has not been
 published to npm**. There is no paid service, account requirement, hosted
 runtime or production npm release yet.
 
-~~~sh
+```sh
 git clone https://github.com/Ponchia/bronto-layout.git
 cd bronto-layout
 npm ci
 npm run test:package  # builds + packs + verifies an isolated installation
 npm link
 bronto-layout --help
-~~~
+```
 
 Chrome/Chromium startup is handled through native DevTools Protocol
 endpoints. When a browser exposes its debugging port before it has opened
@@ -191,7 +191,6 @@ explicitly selected. SHA-256 proves equality to **that report's claimed bytes**,
 not their authorship, browser-state correctness, visual intent, or real-site
 precision/recall. No human labels are created. [Instructions](../docs/quickstart.md).
 
-
 Below-the-fold paired captures are not supported; `--full-page-evidence` remains
 for the **single-page** audit only. See [paired comparison evidence](../docs/quickstart.md).
 
@@ -315,11 +314,11 @@ Run `audit` against an ordinary web page **without writing a
 layout contract**. By default it visits 320, 375, 768 and 1280 CSS-pixel
 viewport widths:
 
-~~~sh
+```sh
 bronto-layout audit --url https://example.com --json --compact
 bronto-layout audit --url http://localhost:5173 --widths 320,375,768 --json
 bronto-layout audit --url examples/audit-broken.html --width 375
-~~~
+```
 
 The first, deliberately conservative checks distinguish:
 
@@ -341,9 +340,9 @@ server is involved.
 
 A CSS-aware sweep also works without a contract:
 
-~~~sh
+```sh
 bronto-layout audit --url examples/breakpoint.html --scan 600:900:300 --css-breakpoints --json --compact
-~~~
+```
 
 The fixture passes at the two coarse widths but demonstrates horizontal
 overflow around its CSS media-query boundaries. Reports record all sampled
@@ -389,7 +388,7 @@ canvas/WebGL geometry, closed Shadow DOM, nested iframe contents or
 cross-browser rendering. It is not an automated WCAG compliance verdict.
 WCAG 2.2's 320-CSS-pixel reflow requirement has exceptions for content that
 needs two-dimensional layout; see
-https://www.w3.org/WAI/WCAG22/Understanding/reflow.html.
+<https://www.w3.org/WAI/WCAG22/Understanding/reflow.html>.
 For durable intentionality and exact relationships, use the existing
 `check --spec` layout contracts instead.
 
@@ -449,7 +448,6 @@ For safe exploratory first-party checks, the manually dispatched `live-site-smok
 default**. Its retained JSON/log artifacts identify review leads without
 turning them into blocking CI rules or independent human labels.
 
-
 For an interactive page, combine `--grid-gap-review` with the explicit,
 validated `--actions FILE` workflow; warnings are measured **after** the setup
 sequence at every width and never become errors. The bundled
@@ -457,7 +455,6 @@ sequence at every width and never become errors. The bundled
 spacing lead after replaying `gallery-toggle-actions.json`.
 
 The bundled example `gallery.html` produces no warning, while `gallery-broken.html` produces a nonblocking **12px** lead (gaps 16px/28px against declared 16px) with this option. For blocking CI assertions, approve an intentional `uniform-gaps` contract instead. Experimental review warnings are not part of the current 33-case controlled benchmark score or the human-labeled 30-state field cohort; they must be validated independently before promotion to strict checks.
-
 
 ### Experimental direct sibling overlap review (opt-in)
 
@@ -504,9 +501,9 @@ query container, not necessarily a window `@media` rule.
 The browser-native CLI can now inspect the **declared** container rules
 and actual measured named/sized container elements:
 
-~~~sh
+```sh
 bronto-layout inspect --url examples/container-query.html --widths 375,768   --selector child=#child --container-queries --json
-~~~
+```
 
 The `containerQueries` output gives the observed stylesheet
 accessibility, `@container` condition text and names, bounded candidate
@@ -545,11 +542,11 @@ and [Chrome's DevTools container-query inspector](https://developer.chrome.com/d
 The zero-contract audit can compare a *baseline* page with the edited page
 without first writing alignment or spacing rules:
 
-~~~sh
+```sh
 bronto-layout audit --baseline http://localhost:5173/ --url http://localhost:5174/ --json --compact
 bronto-layout audit --baseline examples/audit-healthy.html --url examples/audit-broken.html --widths 320,375,768 --json --compact
 bronto-layout audit --baseline examples/breakpoint-healthy.html --url examples/breakpoint.html --scan 600:900:300 --css-breakpoints --json
-~~~
+```
 
 Both versions are inspected by the same Chromium session at **identical**
 viewport widths. When CSS-breakpoint sampling is enabled, the CLI gathers
@@ -574,10 +571,10 @@ measured `regression` or a failing exit code. Smaller differences are treated
 as rounding/jitter; changing element identity or missing measurements must not
 be mistaken for an exact improvement. For a bundled example:
 
-~~~sh
+```sh
 bronto-layout audit --baseline examples/gallery-broken.html \
   --url examples/gallery-broken-worse.html --width 375 --grid-gap-review --json --compact
-~~~
+```
 
 This produces a review-only increase from a 12px spacing deviation to 24px,
 without asserting either offset was unintended. For rules that **must** remain
@@ -603,10 +600,10 @@ changes or Playwright. Pass `--color-scheme dark` for dark-mode CSS and
 *observed* preference flags in each viewport snapshot, so an agent can verify
 that the emulated state actually applied.
 
-~~~sh
+```sh
 node bin/bronto-layout.mjs check --spec examples/media-preferences.json --color-scheme dark --reduced-motion
 node bin/bronto-layout.mjs inspect --url examples/media-preferences.html --selector card=#card --color-scheme dark --json
-~~~
+```
 
 These flags are **opt-in**. They affect CSS media-query evaluation within the
 local Chromium inspection browser; they do not simulate all possible display
@@ -641,10 +638,10 @@ The result returns `pass`, `fail`, or `skip` for every rule; missing elements ar
 Use compact structured reports when a coding agent needs failures and responsive
 sample widths rather than hundreds of passing rectangles:
 
-~~~sh
+```sh
 node bin/bronto-layout.mjs check --spec examples/layout.json --url examples/broken.html --json --compact
 node bin/bronto-layout.mjs compare --spec examples/layout.json --baseline examples/healthy.html --url examples/broken.html --json --compact
-~~~
+```
 
 Compact check reports include all failure and unmeasurable counts, up to 100
 individual findings in each category, omitted counts when capped, factual
@@ -669,13 +666,13 @@ The CLI can run a finite suite of **independent layout contracts** using a
 versioned batch manifest. The manifest lists each job's unique id, spec file,
 and optional URL, locale, viewport widths, responsive scan, or CSS preferences.
 
-~~~sh
+```sh
 # Check the plan without launching Chromium
 node bin/bronto-layout.mjs batch --manifest examples/live-sites-batch.json --dry-run --json
 
 # Check the actual first-party sites and receive an agent-friendly aggregate
 node bin/bronto-layout.mjs batch --manifest examples/live-sites-batch.json --json --compact
-~~~
+```
 
 Job paths are relative to the manifest; each job runs sequentially in a separate
 local Chromium inspection process. There is **no shell execution from manifests**,
@@ -698,18 +695,18 @@ For a selected element, Bronto Layout can optionally retrieve the matching
 native CSS domain. This is useful after a failing spatial contract: identify
 which style rules are associated with the element before editing CSS.
 
-~~~sh
+```sh
 node bin/bronto-layout.mjs inspect --url examples/css-sources-fixture.html --width 375 --selector example=#example --css-sources --json
 node bin/bronto-layout.mjs inspect --url examples/css-sources-fixture.html --selector "inside=#host >>> .inner" --css-sources --json
-~~~
+```
 
 The same flag also works with `check` and `scan`:
 it gathers CSS rule leads **only on failing viewport widths**, using named
 elements actually associated with the violated constraints:
 
-~~~sh
+```sh
 node bin/bronto-layout.mjs check --spec examples/css-sources-check.json --css-sources --json --compact
-~~~
+```
 
 The report returns `cssSourceLeads` grouped by sampled width, with
 `ruleIdsByAlias` mapping each inspected element alias back to violated
@@ -753,7 +750,7 @@ hydration, delayed rendering and font/image settlement. It uses Chromium's
 native Layout Instability API before page navigation; no Playwright or app
 instrumentation is required.
 
-~~~sh
+```sh
 # Inspect a page's observed layout shifts and affected element boxes
 node bin/bronto-layout.mjs inspect --url examples/layout-shifts-unstable.html --width 375 --layout-shifts --settle 850 --json
 
@@ -762,7 +759,7 @@ node bin/bronto-layout.mjs check --spec examples/layout-shifts.json --url exampl
 
 # Compare a stable version with a shifted one; score changes use "score" units
 node bin/bronto-layout.mjs compare --spec examples/layout-shifts.json --baseline examples/layout-shifts-healthy.html --url examples/layout-shifts-unstable.html --settle 850 --json
-~~~
+```
 
 A `layout-stability` rule requires an explicit nonnegative
 `maxScore` budget. The CLI automatically enables observation whenever
@@ -798,7 +795,7 @@ document's dimensions remain within **0.5 CSS pixels** of the start of a
 continuous quiet window. Unlike a fixed `--settle` delay, the quiet
 window resets when a meaningful geometry change is observed.
 
-~~~sh
+```sh
 # This fixture expands a card after loading; the CLI waits before checking.
 node bin/bronto-layout.mjs check --spec examples/geometry-stable.json --stable-for 850 --timeout 5000 --json --compact
 
@@ -807,7 +804,7 @@ node bin/bronto-layout.mjs inspect --url examples/geometry-delayed.html --select
 
 # Deliberately animated geometry cannot claim to have settled.
 node bin/bronto-layout.mjs inspect --url examples/geometry-moving.html --selector card=#card --stable-for 700 --timeout 2500 --json
-~~~
+```
 
 The interval must be **100–5000 ms** and shorter than `--timeout`.
 The option works with `check`, `scan`, `inspect`,
@@ -916,13 +913,11 @@ node bin/bronto-layout.mjs validate --spec examples/layout.json
 
 [Controlled audit benchmarks v0.1 and v0.2](../docs/audit-benchmark.md) · [Controlled element-localization benchmark](../docs/audit-benchmark.md) · [Research and prioritized roadmap](../docs/research-and-roadmap-2026-10-11.md) · [Architecture and limits](../docs/architecture.md) · [Validation notes](../docs/validation.md) · [Contributing](../CONTRIBUTING.md)
 
-
 ### Repeated-grid layout contracts
 
 Use uniform-gaps to compare spacing across many CSS-matched items (including wrapped rows), without naming each item. Items are grouped into visual lanes; the rule fails on inconsistent spacing, and skips when evidence is insufficient or truncated. Set laneTolerance for near-aligned rows. Example: examples/gallery.json.
 
 Chrome sandboxing is never silently disabled by the CLI. Use --no-sandbox only in a controlled, trusted environment, not for arbitrary websites.
-
 
 ### Scan at CSS media-query breakpoints
 

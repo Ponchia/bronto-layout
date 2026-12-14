@@ -137,6 +137,7 @@ Responsive checks can opt into `--interior-probes 3 --refine` to sample failures
 A screenshot comparison can tell you that pixels changed; it cannot tell you whether a particular relationship must stay fixed. Bronto Layout supports 14 constraint kinds, including edge alignment, containment, centering, equal/uniform gaps, element counts, non-overlap, dimensions, image proportion, clipping and observed layout stability. Rules can be scoped to viewport ranges and explicit UI states.
 
 You can:
+
 - Run conservative **zero-contract audits** and review potential layout leads separately from confirmed measurements.
 - **Compare baseline and candidate revisions** using stable contract rules, JSON/SARIF reports and optional visual evidence.
 - Test **multiple widths, breakpoints and routes**, including RTL, open Shadow DOM and declared interactions.
@@ -156,7 +157,6 @@ You can:
 ## Documentation
 
 Use the [documentation index](docs/README.md) for current guides and historical evidence.
-
 
 | Start here | Details |
 | --- | --- |

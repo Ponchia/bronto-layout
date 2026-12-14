@@ -50,7 +50,6 @@ full touch, focus or keyboard operability. The prior five-site DOM run
 remains its own historical evidence; mouse reachability is a pending
 **separate browser run**, not something retroactively inferred.
 
-
 The workflow also captures a separate automatic audit and screenshot
 **after replaying the same declared menu action**. Any overflow or review
 lead requires independent examination before being called a real defect.
