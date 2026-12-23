@@ -661,7 +661,9 @@ async function doctor(a) {
   let browser;
   try {
     const executable = chromeExecutable(a.chrome);
-    const checked = spawnSync(executable, ['--version'], { encoding: 'utf8', timeout: 5000, maxBuffer: 1024 * 64 });
+    // A cold CI runner can need more than 5 seconds to load Chrome from disk.
+    const checked = spawnSync(executable, ['--version'], { encoding: 'utf8',
+      timeout: configFromArgs(a).timeout, maxBuffer: 1024 * 64 });
     if (checked.error || checked.status !== 0) {
       browser = { detected: false, path: executable, reason: checked.error?.message || checked.stderr?.trim() || 'Browser --version failed' };
     } else {

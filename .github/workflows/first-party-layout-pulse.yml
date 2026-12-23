@@ -36,8 +36,10 @@ jobs:
       - name: Prove sandboxed Chromium can launch before public navigation
         env:
           BRONTO_CHROME_NO_SANDBOX: '0'
+        # An explicit bash enables pipefail, so tee cannot hide a failed preflight.
+        shell: bash
         run: |
-          node bin/bronto-layout.mjs doctor --verify-launch --json > "$RUNNER_TEMP/bronto-pulse-browser-preflight.json"
+          node bin/bronto-layout.mjs doctor --verify-launch --json | tee "$RUNNER_TEMP/bronto-pulse-browser-preflight.json"
       - name: Check first-party public routes and emit sanitized findings only
         env:
           BRONTO_CHROME_NO_SANDBOX: '0'
