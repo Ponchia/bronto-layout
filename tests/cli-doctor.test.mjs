@@ -78,6 +78,21 @@ test('doctor reports an executable that prints a version but cannot start Chromi
  assert.match(report.browser.launch.reason,/Chrome exited before debugging started|Chrome failed to launch/);
 });
 
+test('doctor waits for a browser that is slow to report its version, up to --timeout', t=>{
+ if(process.platform==='win32'){t.skip('POSIX fixture executable');return;}
+ const dir=mkdtempSync(path.join(os.tmpdir(),'bronto-doctor-slow-browser-'));
+ t.after(()=>rmSync(dir,{recursive:true,force:true}));
+ const slow=path.join(dir,'slow-chrome');
+ writeFileSync(slow,'#!/bin/sh\nsleep 6\necho "Slow Chromium 0.0"\n');
+ chmodSync(slow,0o755);
+ const patient=spawnSync(process.execPath,[cli,'doctor','--chrome',slow,'--json'],{cwd:root,encoding:'utf8',timeout:20000});
+ assert.equal(patient.status,0,patient.stderr||patient.stdout);
+ assert.equal(JSON.parse(patient.stdout).browser.version,'Slow Chromium 0.0');
+ const bounded=run(['doctor','--chrome',slow,'--timeout','200','--json']);
+ assert.equal(bounded.status,2,bounded.stderr);
+ assert.match(JSON.parse(bounded.stdout).browser.reason,/ETIMEDOUT/);
+});
+
 test('doctor launch flag remains command-scoped and a sandbox override cannot be a non-launch preflight',()=>{
  const unrelated=run(['audit','--url','examples/audit-healthy.html','--verify-launch','--json']);
  assert.equal(unrelated.status,2);

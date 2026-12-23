@@ -4,6 +4,8 @@
 
 ## 0.5.0-beta.3 (unreleased)
 
+- `doctor` waits up to `--timeout` (15 seconds by default) for the browser to
+  report its version. The fixed 5 seconds failed on a cold CI runner.
 - Prepare trusted publishing with an audited archive adapter. The published
   beta remains 0.5.0-beta.2. Verify provenance and tags after publication.
 
