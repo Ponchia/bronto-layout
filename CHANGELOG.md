@@ -4,6 +4,8 @@
 
 ## 0.5.0-beta.3 (unreleased)
 
+- `doctor` waits up to `--timeout` (15 seconds by default) for the browser to
+  report its version. The fixed 5 seconds failed on a cold CI runner.
 - Leave `init-package-json` out of the release tooling. Its `promzard` dependency
   has no fixed release (GHSA-fc4x-77cm-c82f), and only `npm init` loads it. The
   published package is unaffected.
