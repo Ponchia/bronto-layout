@@ -4,6 +4,9 @@
 
 ## 0.5.0-beta.3 (unreleased)
 
+- Leave `init-package-json` out of the release tooling. Its `promzard` dependency
+  has no fixed release (GHSA-fc4x-77cm-c82f), and only `npm init` loads it. The
+  published package is unaffected.
 - Prepare trusted publishing with an audited archive adapter. The published
   beta remains 0.5.0-beta.2. Verify provenance and tags after publication.
 
