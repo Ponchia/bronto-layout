@@ -76,7 +76,7 @@ is not proof of availability. Verify the expected SHA-256 and package identity,
 then perform the separately authorized first release:
 
 ```sh
-node "$PUBLISHER/npm/publisher-cli.cjs" publish "$TARBALL" --ignore-scripts --access public --tag beta \
+node "$PUBLISHER/npm/publisher-cli.cjs" publish "$TARBALL" --ignore-scripts --access public --tag latest \
   --provenance=false --registry=https://registry.npmjs.org
 node "$NPM_CLI" logout --registry=https://registry.npmjs.org
 rm -rf "$PUBLISHER"
@@ -128,12 +128,21 @@ audited publisher files it has no source checkout, dependency install or
 repository-script execution.
 
 After npm accepts it, a **separate read-only job** checks the registry identity,
-SHA-512 integrity, downloaded bytes, `beta` tag and provenance metadata. It
+SHA-512 integrity, downloaded bytes, `latest` tag and provenance metadata. It
+waits up to 20 minutes for each read, because npm scans a new version first. It
 installs the exact version in a clean consumer and verifies signatures with npm.
 Only that successful job permits the GitHub prerelease with matching bytes.
 The verifier distinguishes advertised provenance from cryptographic verification.
 
 ## Dist-tags
+
+The release publishes a beta directly as `latest`, because npm appears to take a
+package's README and description only from a publish that sets `latest` itself. npm
+does not document this. Riscontro's betas had no README on npm while they were
+published under `beta`, and 0.2.0-beta.8, published as `latest`, had one. The
+maintainer decided this on 25 December 2026. The price: people can install a version while `verify-registry`
+still checks it. Preflight refuses a beta once a stable version exists, and any
+version that is not newer than all published ones.
 
 The maintainer decided on 6 November 2026 that the release workflow owns the
 dist-tags, so nobody moves them by hand. After registry verification, the
@@ -145,8 +154,9 @@ the same audited publisher, authenticated by the trusted publisher's
   `npm install @ponchia/layout` receives it.
 - `latest` never moves backwards, and never to a prerelease once a stable
   version exists.
-- A prerelease channel tag (`next`, `beta`, `rc`, `alpha`, `canary`) that points
-  below `latest` is removed. Other tags are never touched.
+- `beta` follows `latest` while that is a beta. Any other prerelease channel tag
+  (`next`, `rc`, `alpha`, `canary`) below `latest` is removed. Other tags are
+  never touched.
 
 The job refuses a registry read that does not yet include the released version,
 and confirms the resulting tags before it succeeds. It never publishes. Rerun it

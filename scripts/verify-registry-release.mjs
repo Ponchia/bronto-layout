@@ -8,6 +8,10 @@ const NAME = '@ponchia/layout';
 const REGISTRY = 'https://registry.npmjs.org';
 const MAX_ARCHIVE = 20 * 1024 * 1024;
 const MAX_JSON = 2 * 1024 * 1024;
+// npm scans a new version before serving it, which took four minutes for
+// Riscontro 0.2.0-beta.8. Wait up to 20 minutes per read.
+const ATTEMPTS = 60;
+const PAUSE = 20_000;
 const VERSION = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)-beta\.(0|[1-9]\d*)$/;
 const hash = (algorithm, bytes, encoding) => createHash(algorithm).update(bytes).digest(encoding);
 
@@ -35,16 +39,16 @@ async function responseBytes(response, limit) {
 
 /** Dependencies are injectable for offline tests; production always uses the fixed public registry. */
 export async function verifyPublishedRelease(
-  { version, archive, tag = 'beta', requireProvenance = false },
+  { version, archive, tag = 'latest', requireProvenance = false },
   { fetchImpl = fetch, sleep = ms => new Promise(resolve => setTimeout(resolve, ms)) } = {},
 ) {
-  if (!VERSION.test(version) || tag !== 'beta') throw Error('An exact beta version and the beta dist-tag are required.');
+  if (!VERSION.test(version) || tag !== 'latest') throw Error('An exact beta version and the latest dist-tag are required.');
   if (!(archive instanceof Uint8Array) || !archive.byteLength || archive.byteLength > MAX_ARCHIVE)
     throw Error('Expected a nonempty bounded local release archive.');
   const sha256 = hash('sha256', archive, 'hex');
   const integrity = 'sha512-' + hash('sha512', archive, 'base64');
   const get = async (url, maximumBytes, json = false) => {
-    for (let attempt = 0; attempt < 5; attempt++) {
+    for (let attempt = 0; attempt < ATTEMPTS; attempt++) {
       let response;
       try {
         response = await fetchImpl(url, {
@@ -53,9 +57,9 @@ export async function verifyPublishedRelease(
         });
       } catch { throw Error('Registry transport failed; publication state is unknown. No publish was attempted.'); }
       // Only absence and server errors can be eventual propagation. Do not retry authorization or rate limits.
-      if ((response.status === 404 || response.status >= 500) && attempt < 4) {
+      if ((response.status === 404 || response.status >= 500) && attempt < ATTEMPTS - 1) {
         await response.body?.cancel();
-        await sleep(3000);
+        await sleep(PAUSE);
         continue;
       }
       if (!response.ok) {
@@ -86,7 +90,7 @@ export async function verifyPublishedRelease(
     throw Error('Downloaded registry archive differs from the reviewed archive.');
   const packument = await get(`${REGISTRY}/${encoded}`, MAX_JSON, true);
   if (packument?.name !== NAME || packument['dist-tags']?.[tag] !== version)
-    throw Error('Registry beta dist-tag does not identify this version.');
+    throw Error('Registry latest dist-tag does not identify this version.');
   const attestations = metadata.dist?.attestations;
   const predicate = attestations?.provenance?.predicateType;
   let provenanceAdvertised = false;
@@ -116,7 +120,7 @@ export async function main(argv = process.argv.slice(2)) {
     if (argv[i] === '--require-provenance') { options.requireProvenance = true; continue; }
     const key = values.get(argv[i]);
     if (!key || options[key] !== undefined || !argv[i + 1] || argv[i + 1].startsWith('--'))
-      throw Error('Usage: node scripts/verify-registry-release.mjs --version VERSION --tarball FILE [--tag beta] [--require-provenance]');
+      throw Error('Usage: node scripts/verify-registry-release.mjs --version VERSION --tarball FILE [--tag latest] [--require-provenance]');
     options[key] = argv[++i];
   }
   if (!options.version || !options.tarball) throw Error('Pass an exact beta version and its reviewed local tarball.');

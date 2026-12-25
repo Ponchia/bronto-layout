@@ -36,9 +36,10 @@ authorized operation, not a consequence of a green pull request.
 2. For a first publication, use the authenticated maintainer and normal npm 2FA.
    Do not disable 2FA or make broad long-lived tokens to avoid an approval.
 3. Configure the exact trusted publisher after the package exists; later
-   releases use the protected `npm-publish` environment and `beta` dist-tag.
+   releases use the protected `npm-publish` environment and publish as `latest`.
+   npm shows the README of that archive, so its install command must name the new version.
 4. Verify registry identity, integrity, downloaded archive equality and the
-   `beta` tag. A nonempty response file or accepted publish is insufficient.
+   `latest` tag. A nonempty response file or accepted publish is insufficient.
 5. Install that exact public version in a clean consumer. Verify its CLI,
    public exports and npm registry signatures. OIDC releases additionally
    require provenance; a local bootstrap must not claim OIDC provenance.
