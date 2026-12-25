@@ -4,6 +4,8 @@ import { readFileSync, writeFileSync, mkdtempSync, mkdirSync, copyFileSync, rmSy
 import { createHash } from 'node:crypto';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 
 const workflow=readFileSync(new URL('../.github/workflows/npm-release.yml',import.meta.url),'utf8');
 const ci=readFileSync(new URL('../.github/workflows/ci.yml',import.meta.url),'utf8');
@@ -32,23 +34,23 @@ test('npm release is behind validated bytes, human approval and OIDC rather than
   assert.match(workflow,/environment: npm-publish/);
   assert.match(workflow,/id-token: write/);
   assert.match(workflow,/uses: actions\/download-artifact@[a-f0-9]{40}/);
-  assert.match(workflow,/node "\$RUNNER_TEMP\/layout-publisher\/publisher-cli\.cjs" publish "\.\/\$TARBALL" --ignore-scripts --provenance --access public --tag beta/);
+  assert.match(workflow,/node "\$RUNNER_TEMP\/layout-publisher\/publisher-cli\.cjs" publish "\.\/\$TARBALL" --ignore-scripts --provenance --access public --tag latest/);
   assert.match(workflow,/sha256sum -c SHA256SUMS\.txt/);
   assert.match(workflow,/npm run test:unit/);
   assert.match(workflow,/npm run test:package/);
   assert.match(workflow,/doctor --verify-launch/);
   assert.match(workflow,/portfolio-alignment-broken\.html/);
-  assert.doesNotMatch(workflow,/NODE_AUTH_TOKEN|NPM_TOKEN|secrets\.|npm publish.*--tag latest|\bpublishConfig\s*:/);
+  assert.doesNotMatch(workflow,/NODE_AUTH_TOKEN|NPM_TOKEN|secrets\.|--tag beta|\bpublishConfig\s*:/);
   assert.doesNotMatch(workflow,/\bnpm login\b|no-sandbox|BRONTO_CHROME_NO_SANDBOX/);
 });
 test('the first release requires an authenticated human and correct existing @ponchia scope',()=>{
   assert.equal(pkg.name,'@ponchia/layout');
   assert.equal(pkg.publishConfig.access,'public');
-  assert.equal(pkg.publishConfig.tag,'beta', 'Unqualified npm publish must not default to stable latest');
+  assert.equal(pkg.publishConfig.tag,'latest', 'npm appears to take the README only from a publish that sets latest');
   assert.equal(pkg.repository.url,'https://github.com/Ponchia/bronto-layout.git');
   assert.match(docs,/"\$NPM_CLI" whoami/);
   assert.match(docs,/"\$PUBLISHER\/npm\/publisher-cli\.cjs" publish "\$TARBALL"/);
-  assert.match(docs,/--access public --tag beta/);
+  assert.match(docs,/--access public --tag latest/);
   assert.match(docs,/--provenance=false/);
   assert.match(docs,/\bPonchia\b/);
   assert.match(docs,/\bnpm-release\.yml\b/);
@@ -121,6 +123,53 @@ test('only the audited source-locked publisher reaches OIDC, never the runner np
   assert.equal(pkg.scripts['publisher:readiness'], 'node scripts/source-publisher.mjs readiness');
   assert.match(docs, /source-locked/);
   assert.doesNotMatch(docs, /manual bootstrap.*also on hold/s);
+});
+
+test('preflight refuses a beta that must not become latest', () => {
+  const guard = job('preflight', 'publish-npm').match(/ +VERSIONS="[\s\S]*?\n +'\n/)?.[0];
+  assert.ok(guard);
+  const directory = mkdtempSync(path.join(tmpdir(), 'layout-latest-'));
+  const run = versions => {
+    writeFileSync(path.join(directory, 'npm-versions.json'), JSON.stringify(versions));
+    return spawnSync('bash', ['-c', `set -euo pipefail\n${guard}`], {
+      cwd: fileURLToPath(new URL('..', import.meta.url)), encoding: 'utf8',
+      env: { PATH: process.env.PATH, RUNNER_TEMP: directory, RELEASE_VERSION: '0.5.0-beta.3' },
+    });
+  };
+  try {
+    for (const versions of ['0.5.0-beta.2', ['0.0.0-stage', '0.5.0-beta.2']]) assert.equal(run(versions).status, 0);
+    assert.match(run(['0.4.0', '0.5.0-beta.2']).stderr, /stable version exists/);
+    assert.match(run(['0.5.0-beta.10']).stderr, /already published/);
+  } finally { rmSync(directory, { recursive: true, force: true }); }
+});
+
+test('the clean install waits for a new version, not for real faults', () => {
+  const install = workflow.match(/ +for attempt in \{1\.\.15\}; do[\s\S]*?\n {10}done\n/)?.[0];
+  assert.ok(install);
+  const directory = mkdtempSync(path.join(tmpdir(), 'layout-install-'));
+  const run = (failure, failures) => spawnSync('bash', ['-c', `set -euo pipefail
+    calls=0
+    sleep() { :; }
+    npm() {
+      calls=$((calls + 1)); echo "call $calls"
+      (( calls > FAILURES )) || { echo "npm error code $FAILURE" >&2; return 1; }
+    }
+    ${install}`], { cwd: directory, encoding: 'utf8', timeout: 5000,
+    env: { PATH: process.env.PATH, VERSION: '0.5.0-beta.3', FAILURE: failure, FAILURES: String(failures) } });
+  const calls = result => result.stdout.match(/^call/gm).length;
+  try {
+    for (const failure of ['ETARGET', 'E404']) {
+      const delayed = run(failure, 2);
+      assert.equal(delayed.status, 0, delayed.stderr);
+      assert.equal(calls(delayed), 3);
+    }
+    const broken = run('EINTEGRITY', 1);
+    assert.equal(broken.status, 1);
+    assert.equal(calls(broken), 1);
+    const absent = run('ETARGET', 99);
+    assert.equal(absent.status, 1);
+    assert.equal(calls(absent), 15);
+  } finally { rmSync(directory, { recursive: true, force: true }); }
 });
 
 test('dist-tags follow the policy in a separately approved OIDC job that never publishes', () => {

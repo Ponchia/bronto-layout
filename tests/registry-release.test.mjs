@@ -12,7 +12,7 @@ const metadata = () => ({ name, version, dist: { integrity, tarball: url, attest
   url: `https://registry.npmjs.org/-/npm/v1/attestations/@ponchia%2Flayout@${version}`,
   provenance: { predicateType: 'https://slsa.dev/provenance/v1' },
 } } });
-function fixture({ meta = metadata(), bytes = archive, tags = { beta: version }, statuses = [] } = {}) {
+function fixture({ meta = metadata(), bytes = archive, tags = { latest: version }, statuses = [] } = {}) {
   const calls = [];
   return { calls, sleep: async () => {}, fetchImpl: async (address, init) => {
     calls.push(address);
@@ -25,7 +25,7 @@ function fixture({ meta = metadata(), bytes = archive, tags = { beta: version },
     return new Response(JSON.stringify(body));
   } };
 }
-test('registry verifier checks identity, exact public bytes, beta tag and advertised provenance', async () => {
+test('registry verifier checks identity, exact public bytes, latest tag and advertised provenance', async () => {
   const source = fixture();
   const result = await verifyPublishedRelease({ version, archive, requireProvenance: true }, source);
   assert.equal(result.registryArchiveMatches, true);
@@ -36,9 +36,9 @@ test('registry verifier checks identity, exact public bytes, beta tag and advert
 });
 test('nonempty npm error JSON cannot become a successful release verification', async () => {
   await assert.rejects(verifyPublishedRelease({ version, archive }, fixture({ meta: { error: 'E404' } })), /identity/);
-  const unavailable = fixture({ statuses: Array(5).fill(404) });
+  const unavailable = fixture({ statuses: Array(60).fill(404) });
   await assert.rejects(verifyPublishedRelease({ version, archive }, unavailable), /HTTP 404/);
-  assert.equal(unavailable.calls.length, 5);
+  assert.equal(unavailable.calls.length, 60);
 });
 test('only bounded read retries handle registry propagation; access errors are not retried', async () => {
   const source = fixture({ statuses: [404, 503] });
@@ -50,13 +50,13 @@ test('only bounded read retries handle registry propagation; access errors are n
     assert.equal(denied.calls.length, 1);
   }
 });
-test('wrong version, integrity, bytes and moving beta tag refuse success', async () => {
+test('wrong version, integrity, bytes and moving latest tag refuse success', async () => {
   const wrongVersion = metadata(); wrongVersion.version = '0.5.0-beta.1';
   const wrongIntegrity = metadata(); wrongIntegrity.dist.integrity = 'sha512-nope';
   await assert.rejects(verifyPublishedRelease({ version, archive }, fixture({ meta: wrongVersion })), /identity/);
   await assert.rejects(verifyPublishedRelease({ version, archive }, fixture({ meta: wrongIntegrity })), /integrity/);
   await assert.rejects(verifyPublishedRelease({ version, archive }, fixture({ bytes: Buffer.from('different archive') })), /differs/);
-  await assert.rejects(verifyPublishedRelease({ version, archive }, fixture({ tags: { beta: '0.5.0-beta.3' } })), /dist-tag/);
+  await assert.rejects(verifyPublishedRelease({ version, archive }, fixture({ tags: { latest: '0.5.0-beta.3' } })), /dist-tag/);
 });
 test('provenance requirement is explicit for OIDC and not fabricated for local bootstrap', async () => {
   const noProof = metadata(); delete noProof.dist.attestations;
@@ -74,11 +74,11 @@ test('registry cannot redirect the verifier to arbitrary hosts, packages or cred
     assert.equal(source.calls.length, 1);
   }
 });
-test('invalid versions, stable tag and oversized local archive refuse before network', async () => {
+test('invalid versions, another tag and oversized local archive refuse before network', async () => {
   const source = fixture();
   for (const v of ['latest', '0.5.0', '../beta', '01.5.0-beta.2'])
     await assert.rejects(verifyPublishedRelease({ version: v, archive }, source), /beta/);
-  await assert.rejects(verifyPublishedRelease({ version, archive, tag: 'latest' }, source), /beta/);
+  await assert.rejects(verifyPublishedRelease({ version, archive, tag: 'beta' }, source), /latest dist-tag/);
   await assert.rejects(verifyPublishedRelease({ version, archive: new Uint8Array(21 * 1024 * 1024) }, source), /bounded/);
   assert.equal(source.calls.length, 0);
 });

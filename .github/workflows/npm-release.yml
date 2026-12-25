@@ -117,6 +117,15 @@ jobs:
           if ! grep -q 'E404' "$RUNNER_TEMP/npm-version-error.log"; then
             echo '::error::npm lookup failed for a reason other than a missing version'; exit 2
           fi
+          # npm appears to take the README only from a publish that sets latest. Refuse
+          # one that would move latest backwards or from a stable version to a beta.
+          npm view @ponchia/layout versions --json --prefer-online --registry https://registry.npmjs.org > "$RUNNER_TEMP/npm-versions.json"
+          VERSIONS="$RUNNER_TEMP/npm-versions.json" RELEASED="$RELEASE_VERSION" node --input-type=module -e '
+            import { readFileSync } from "node:fs";
+            import { publishesAsLatest } from "./scripts/sync-dist-tags.mjs";
+            const versions = [JSON.parse(readFileSync(process.env.VERSIONS, "utf8"))].flat();
+            publishesAsLatest({ versions, released: process.env.RELEASED });
+          '
       - name: Build checked npm-ready archive without install lifecycle scripts
         shell: bash
         env:
@@ -255,7 +264,7 @@ jobs:
           if(pkg.name!=='@ponchia/layout'||pkg.version!==version||pkg.repository?.url!=='https://github.com/Ponchia/bronto-layout.git')
             throw Error('Refusing wrong npm scope, version or upstream repository');
           NODE
-      - name: Publish checked tarball under beta dist-tag (npm OIDC)
+      - name: Publish checked tarball as latest (npm OIDC)
         shell: bash
         env:
           TARBALL: ${{ needs.preflight.outputs.tarball }}
@@ -265,7 +274,7 @@ jobs:
           # No package source, dependencies or lifecycle scripts in the OIDC job.
           # Trusted issuer must exactly match Ponchia/bronto-layout,
           # npm-release.yml and the protected npm-publish GitHub Environment.
-          node "$RUNNER_TEMP/layout-publisher/publisher-cli.cjs" publish "./$TARBALL" --ignore-scripts --provenance --access public --tag beta --registry https://registry.npmjs.org
+          node "$RUNNER_TEMP/layout-publisher/publisher-cli.cjs" publish "./$TARBALL" --ignore-scripts --provenance --access public --tag latest --registry https://registry.npmjs.org
       - name: Record accepted publication without claiming verification
         run: echo 'npm accepted publication. The separate read-only registry gate must still pass; do not repeat publication to recover verification.' >> "$GITHUB_STEP_SUMMARY"
 
@@ -274,7 +283,7 @@ jobs:
   verify-registry:
     needs: [preflight, publish-npm]
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 25
     permissions:
       contents: read
     steps:
@@ -290,7 +299,7 @@ jobs:
         with:
           name: npm-package-preflight
           path: ${{ runner.temp }}/checked-package
-      - name: Verify registry identity, exact archive, beta tag and provenance metadata
+      - name: Verify registry identity, exact archive, latest tag and provenance metadata
         env:
           VERSION: ${{ needs.preflight.outputs.version }}
           TARBALL: ${{ needs.preflight.outputs.tarball }}
@@ -300,7 +309,7 @@ jobs:
           set -euo pipefail
           test "$(sha256sum "$RUNNER_TEMP/checked-package/$TARBALL" | cut -d' ' -f1)" = "$EXPECTED_SHA"
           node scripts/verify-registry-release.mjs --version "$VERSION" \
-            --tarball "$RUNNER_TEMP/checked-package/$TARBALL" --tag beta --require-provenance \
+            --tarball "$RUNNER_TEMP/checked-package/$TARBALL" --tag latest --require-provenance \
             > "$RUNNER_TEMP/registry-verification.json"
           cat "$RUNNER_TEMP/registry-verification.json"
       - name: Install exact registry version without scripts and verify signatures
@@ -312,7 +321,13 @@ jobs:
           mkdir -p "$RUNNER_TEMP/registry-consumer"
           cd "$RUNNER_TEMP/registry-consumer"
           printf '{"name":"layout-registry-consumer","version":"1.0.0","private":true}\n' > package.json
-          npm install --ignore-scripts --no-audit --no-fund --save-exact "@ponchia/layout@$VERSION"
+          # npm can still report ETARGET just after the registry serves a new version.
+          for attempt in {1..15}; do
+            if npm install --ignore-scripts --no-audit --no-fund --save-exact --prefer-online "@ponchia/layout@$VERSION" 2> install.log; then break; fi
+            cat install.log >&2
+            if (( attempt == 15 )) || ! grep -Eq 'code (E404|ETARGET)\b' install.log; then exit 1; fi
+            sleep 20
+          done
           npm audit signatures
           ./node_modules/.bin/bronto-layout --version
           node --input-type=module - <<'NODE'
@@ -327,7 +342,7 @@ jobs:
           NODE
           ./node_modules/.bin/bronto-layout validate \
             --spec node_modules/@ponchia/layout/examples/portfolio-alignment.json --json
-          echo 'Exact registry archive, beta dist-tag, isolated consumer, and npm signature/provenance checks passed.' >> "$GITHUB_STEP_SUMMARY"
+          echo 'Exact registry archive, latest dist-tag, isolated consumer, and npm signature/provenance checks passed.' >> "$GITHUB_STEP_SUMMARY"
       - name: Retain public verification evidence
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -379,9 +394,9 @@ jobs:
             --notes-file "$RUNNER_TEMP/npm-beta-release-notes.md"
           echo "Published GitHub prerelease from validated npm archive: $RELEASE_TAG ($EXPECTED_SHA)" >> "$GITHUB_STEP_SUMMARY"
 
-  # Owns the dist-tags once the registry serves the verified archive: while no
-  # stable version exists, `latest` follows the newest beta, and a prerelease
-  # channel tag below `latest` is removed (scripts/sync-dist-tags.mjs). The
+  # Owns the other dist-tags once the registry serves the verified archive: `beta`
+  # follows `latest` while that is a beta, and any other prerelease channel tag
+  # below `latest` is removed (scripts/sync-dist-tags.mjs). The
   # trusted publisher allows npm dist-tag for npm-release.yml and npm-publish.
   # It is a separate approval so a tag failure never hides the publication;
   # rerun this job alone to reapply the policy. It never publishes.
